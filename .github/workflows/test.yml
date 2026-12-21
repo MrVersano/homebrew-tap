@@ -32,6 +32,9 @@ jobs:
           fi
           brew tap MrVersano/tap
           cp Formula/slate.rb "$(brew --repository MrVersano/tap)/Formula/slate.rb"
+          if brew command trust >/dev/null 2>&1; then
+            brew trust --formula MrVersano/tap/slate
+          fi
           brew style MrVersano/tap/slate
           brew audit --strict MrVersano/tap/slate
           brew install --force-bottle MrVersano/tap/slate
