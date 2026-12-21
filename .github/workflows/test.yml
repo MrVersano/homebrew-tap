@@ -1,0 +1,39 @@
+name: Test Homebrew package
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_INSTALL_CLEANUP: 1
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Audit and test installation from bottles
+        run: |
+          if [ ! -f Formula/slate.rb ]; then
+            echo "Waiting for the first packaged release."
+            exit 0
+          fi
+          brew tap MrVersano/tap
+          cp Formula/slate.rb "$(brew --repository MrVersano/tap)/Formula/slate.rb"
+          brew style MrVersano/tap/slate
+          brew audit --strict MrVersano/tap/slate
+          brew install --force-bottle MrVersano/tap/slate
+          brew test MrVersano/tap/slate
+          slate --version
